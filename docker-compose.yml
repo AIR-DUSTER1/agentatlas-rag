@@ -1,0 +1,47 @@
+# ============================================================
+# agentatlas-rag 一键部署：Milvus Standalone（内嵌 etcd，单容器）+ RAG 服务
+# 用法：
+#   cp .env.example .env   # 填 EMBEDDING_* 与 RAG_API_KEY
+#   docker compose up -d --build
+# 验证：
+#   curl http://127.0.0.1:8000/
+# ============================================================
+services:
+  milvus:
+    image: milvusdb/milvus:v2.5.4
+    command: ["milvus", "run", "standalone"]
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      COMMON_STORAGETYPE: local
+    volumes:
+      - milvus-data:/var/lib/milvus
+    ports:
+      - "19530:19530"   # gRPC：本机直跑服务时连这里
+      - "9091:9091"     # 健康检查 / 指标
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  rag:
+    build: .
+    env_file: .env
+    environment:
+      # 容器互联走服务名；其余配置全部来自 .env
+      MILVUS_URI: http://milvus:19530
+      HOST: 0.0.0.0
+      PORT: "8000"
+    ports:
+      - "${RAG_PORT:-8000}:8000"
+    depends_on:
+      milvus:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  milvus-data:

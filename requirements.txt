@@ -1,0 +1,6 @@
+# 运行时依赖：范围锁版本（兼容 Python 3.11/3.12，Windows 本机与 Docker 都可装）
+fastapi>=0.115,<0.116
+uvicorn>=0.34,<0.35
+pymilvus>=2.5,<3
+httpx>=0.28,<0.29
+pydantic-settings>=2.7,<3
