@@ -50,15 +50,18 @@ function rowText(row: LogItem): string {
 }
 
 const columns: TableColumnsType = [
-  { title: "时间", key: "ts", width: 160 },
-  { title: "类型", key: "action", width: 90 },
-  { title: "状态", key: "status", width: 70 },
-  { title: "集合", dataIndex: "collection", key: "collection", width: 110 },
-  { title: "策略 / 参数", key: "strategy", width: 220 },
-  { title: "文档", key: "doc_count", width: 60 },
-  { title: "块数", key: "chunk_count", width: 60 },
-  { title: "字符", key: "char_count", width: 80 },
-  { title: "耗时", key: "duration_ms", width: 80 },
+  // 列宽预算：固定列合计约 785px，剩余宽度留给「检索词 / 错误」，
+  // 长内容单行省略 + Tooltip 全文，避免表格被撑爆或挤成竖排
+  { title: "时间", key: "ts", width: 150 },
+  { title: "类型", key: "action", width: 82 },
+  { title: "状态", key: "status", width: 62 },
+  // 默认渲染的列必须带 dataIndex（否则单元格取不到值，曾致集合列空白）
+  { title: "集合", dataIndex: "collection", key: "collection", width: 90 },
+  { title: "策略 / 参数", key: "strategy", width: 180 },
+  { title: "文档", key: "doc_count", width: 52 },
+  { title: "块数", key: "chunk_count", width: 52 },
+  { title: "字符", key: "char_count", width: 62 },
+  { title: "耗时", key: "duration_ms", width: 66 },
   { title: "检索词 / 错误", key: "query" },
 ];
 
@@ -138,15 +141,15 @@ onMounted(load);
         <template v-else-if="column.key === 'char_count'">{{ record.char_count ?? 0 }}</template>
         <template v-else-if="column.key === 'duration_ms'">{{ record.duration_ms }}ms</template>
         <template v-else-if="column.key === 'query'">
-          <span v-if="rowText(record)">
+          <span v-if="rowText(record)" class="cell-ellipsis">
             <Tooltip
-              v-if="rowText(record).length > 80"
+              v-if="rowText(record).length > 40"
               :title="rowText(record)"
               :overlay-style="{ maxWidth: '480px' }"
             >
-              <span style="word-break: break-all">{{ rowText(record).slice(0, 80) }}…</span>
+              <span>{{ rowText(record) }}</span>
             </Tooltip>
-            <span v-else style="word-break: break-all">{{ rowText(record) }}</span>
+            <span v-else>{{ rowText(record) }}</span>
           </span>
         </template>
       </template>
@@ -174,5 +177,14 @@ onMounted(load);
 .field-label {
   font-size: 12px;
   opacity: 0.7;
+}
+
+/* 长文本单行省略：宽度由表格列剩余空间决定，配合 Tooltip 看全文 */
+.cell-ellipsis {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

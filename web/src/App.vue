@@ -63,7 +63,8 @@ function onPanelSucceeded() {
       </div>
 
       <div class="page">
-        <Tabs animated>
+        <!-- 不用 animated：切页动画依赖 rAF，后台标签页会被限流卡在半透明状态 -->
+        <Tabs>
           <TabPane key="upload" tab="① 上传向量化">
             <upload-panel @succeeded="onPanelSucceeded" />
           </TabPane>

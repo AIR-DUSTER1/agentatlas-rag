@@ -21,7 +21,8 @@ const hits = ref<Hit[]>([]);
 const loading = ref(false);
 
 const hitColumns: TableColumnsType = [
-  { title: "分数", key: "score", width: 100 },
+  // dataIndex 必须写：Table 的 #bodyCell 里 text 由 dataIndex 补齐，只写 key 会拿到 undefined（曾致分数显示 NaN）
+  { title: "分数", dataIndex: "score", key: "score", width: 100 },
   { title: "名称", dataIndex: "name", key: "name", width: 160 },
   { title: "来源", dataIndex: "source", key: "source", width: 160 },
   { title: "文本", dataIndex: "text", key: "text" },
