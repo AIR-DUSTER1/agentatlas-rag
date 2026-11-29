@@ -58,8 +58,12 @@ def _clamp_text(value: str) -> str:
 class MilvusStore:
     """线程级互斥保护同集合的 delete→insert 顺序；连接懒建立。"""
 
-    def __init__(self, uri: str) -> None:
+    def __init__(self, uri: str, user: str = "", password: str = "") -> None:
         self._uri = uri
+        # 服务端开启鉴权（AUTHORIZATIONENABLED=true）时必须带凭据；
+        # 未配置则匿名连接，仅适用于本机无鉴权的 compose 形态
+        self._user = user
+        self._password = password
         self._connected = False
         self._lock = threading.Lock()
 
@@ -68,10 +72,11 @@ class MilvusStore:
         if self._connected:
             return
         try:
-            connections.connect(uri=self._uri)
+            connections.connect(uri=self._uri, user=self._user, password=self._password)
         except Exception as exc:  # pymilvus 各版本异常类型不同，统一收口
             raise MilvusUnavailable(
-                f"无法连接 Milvus（{self._uri}）：{exc}；请先启动（docker compose up -d milvus）"
+                f"无法连接 Milvus（{self._uri}）：{exc}；请检查服务是否启动、"
+                "MILVUS_URI / MILVUS_USER / MILVUS_PASSWORD 是否正确"
             ) from exc
         self._connected = True
 
@@ -131,6 +136,9 @@ class MilvusStore:
         collection = Collection(name)
         doc_id = doc_id[:_DOC_ID_MAX]
         with self._lock:
+            # Milvus 3.x 的 delete 要求集合处于加载态（insert 不要求）；
+            # load 幂等，已加载时是轻量 RPC，代价可忽略
+            collection.load()
             collection.delete(f'doc_id == "{_escape_expr(doc_id)}"')
             if rows:
                 data = [

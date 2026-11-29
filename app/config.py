@@ -21,6 +21,9 @@ class Settings(BaseSettings):
 
     # ---- Milvus ----
     milvus_uri: str = "http://127.0.0.1:19530"
+    # 服务端开启鉴权时必填（如外部 Milvus）；留空 = 匿名连接（本机 compose 形态）
+    milvus_user: str = ""
+    milvus_password: str = ""
 
     # ---- Embedding（OpenAI 兼容 /embeddings）----
     embedding_base_url: str = ""   # 例 https://api.siliconflow.cn/v1
@@ -32,3 +35,8 @@ class Settings(BaseSettings):
     # ---- 切块 ----
     chunk_size: int = 500      # 单块目标字符数（含标题前缀预算）
     chunk_overlap: int = 80    # 超长段硬切时的相邻块重叠字符数
+
+    # ---- 分析日志（Web 管理界面）----
+    # PostgreSQL 连接串；留空 = 分析日志功能关闭（契约链路不受影响）
+    # 例 postgresql://rag:rag@127.0.0.1:5432/rag
+    logs_pg_dsn: str = ""

@@ -1,0 +1,53 @@
+/* 全局底子：布局交给 Naive UI 组件，这里只管页面骨架 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f6f8;
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  margin-bottom: 16px;
+}
+
+.page-header h1 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.key-input {
+  width: 240px;
+}
+
+.hint {
+  font-size: 12px;
+  opacity: 0.65;
+}

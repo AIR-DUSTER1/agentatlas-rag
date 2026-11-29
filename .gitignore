@@ -10,8 +10,13 @@ venv/
 data/
 volumes/
 .setting/
+.zcode/
 
 # 构建产物
 dist/
 build/
 *.egg-info/
+node_modules/
+
+# TypeScript 增量构建缓存
+*.tsbuildinfo

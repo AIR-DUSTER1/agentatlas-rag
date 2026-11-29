@@ -1,10 +1,12 @@
 # ============================================================
-# agentatlas-rag 一键部署：Milvus Standalone（内嵌 etcd，单容器）+ RAG 服务
+# agentatlas-rag 一键部署：Milvus Standalone（内嵌 etcd，单容器）
+#                     + PostgreSQL（分析日志） + RAG 服务
 # 用法：
 #   cp .env.example .env   # 填 EMBEDDING_* 与 RAG_API_KEY
 #   docker compose up -d --build
 # 验证：
 #   curl http://127.0.0.1:8000/
+#   浏览器打开 http://127.0.0.1:8000/ui
 # ============================================================
 services:
   milvus:
@@ -28,12 +30,30 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      # 分析日志库；账号密码与 rag 服务的 LOGS_PG_DSN 保持一致
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    # 不对外暴露端口：日志库只给 rag 服务用；需要直查时 docker compose exec postgres psql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
   rag:
     build: .
     env_file: .env
     environment:
       # 容器互联走服务名；其余配置全部来自 .env
       MILVUS_URI: http://milvus:19530
+      LOGS_PG_DSN: postgresql://rag:rag@postgres:5432/rag
       HOST: 0.0.0.0
       PORT: "8000"
     ports:
@@ -41,7 +61,10 @@ services:
     depends_on:
       milvus:
         condition: service_healthy
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   milvus-data:
+  pg-data:

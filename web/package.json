@@ -1,0 +1,25 @@
+{
+  "name": "agentatlas-rag-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "agentatlas-rag 管理界面（Vue3 + TS + Vite + antdv-next），构建产物由 FastAPI 托管在 /ui",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "antdv": "antdv"
+  },
+  "dependencies": {
+    "antdv-next": "^1.8.3",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@antdv-next/cli": "^0.0.0-beta.1",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0",
+    "vue-tsc": "^3.1.0"
+  }
+}

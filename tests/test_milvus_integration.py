@@ -3,7 +3,8 @@
 test_milvus_integration.py — 真实 Milvus 集成测试（可选）
 ============================================================
 默认跳过；设置环境变量 RAG_TEST_MILVUS_URI（如 http://127.0.0.1:19530）
-后才会执行。用确定性假向量（不依赖 embedding API），验证 MilvusStore 的
+后才会执行；服务端开鉴权时再配 RAG_TEST_MILVUS_USER / RAG_TEST_MILVUS_PASSWORD。
+用确定性假向量（不依赖 embedding API），验证 MilvusStore 的
 建集合 / 幂等覆盖 / 检索 / 维度守卫 / 清空全链路。
 """
 
@@ -14,6 +15,8 @@ import pytest
 from app.store import MilvusDimMismatch, MilvusStore
 
 MILVUS_URI = os.environ.get("RAG_TEST_MILVUS_URI", "")
+MILVUS_USER = os.environ.get("RAG_TEST_MILVUS_USER", "")
+MILVUS_PASSWORD = os.environ.get("RAG_TEST_MILVUS_PASSWORD", "")
 
 pytestmark = pytest.mark.skipif(not MILVUS_URI, reason="未设置 RAG_TEST_MILVUS_URI，跳过真实 Milvus 集成测试")
 
@@ -25,7 +28,7 @@ E2 = [0.0, 1.0, 0.0, 0.0]
 
 @pytest.fixture()
 def store() -> MilvusStore:
-    return MilvusStore(MILVUS_URI)
+    return MilvusStore(MILVUS_URI, user=MILVUS_USER, password=MILVUS_PASSWORD)
 
 
 def test_入库检索幂等覆盖清空全链路(store: MilvusStore):
